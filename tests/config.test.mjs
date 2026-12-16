@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as registry from '@astreus-ai/astreus/llm/models';
 import {
+  ENV_KEY_MAP,
   PROVIDERS,
   createModelCatalogLoader,
   getModelsFromSDK,
@@ -117,5 +118,14 @@ test('missing defaults never silently select another model', () => {
   assert.deepEqual(resolveProviderSelection('ollama', unavailable), {
     provider: 'ollama',
     model: null,
+  });
+});
+
+test('provider settings use the environment variables the SDK reads', () => {
+  assert.deepEqual(ENV_KEY_MAP, {
+    openai: 'OPENAI_API_KEY',
+    claude: 'ANTHROPIC_API_KEY',
+    gemini: 'GEMINI_API_KEY',
+    ollama: 'OLLAMA_BASE_URL',
   });
 });

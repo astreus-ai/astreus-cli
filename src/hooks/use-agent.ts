@@ -110,7 +110,7 @@ export function useAgent({ model, onMessage }: UseAgentOptions): UseAgentReturn 
   }, []);
 
   const clearContext = useCallback(() => {
-    agentRef.current?.clearContext?.();
+    void agentRef.current?.clearContext?.({ syncWithMemory: true });
   }, []);
 
   const _resetAgent = useCallback(() => {

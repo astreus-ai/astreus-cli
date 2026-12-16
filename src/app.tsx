@@ -374,7 +374,9 @@ export function App() {
             return;
           case 'clear':
             setMessages([]);
-            agentRef.current?.clearContext?.();
+            // The session agent has memory enabled; drop its memories too so cleared
+            // turns cannot be recalled into the next conversation.
+            await agentRef.current?.clearContext?.({ syncWithMemory: true });
             if (currentSession) {
               saveSession({ ...currentSession, messages: [] });
             }

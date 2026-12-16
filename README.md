@@ -135,6 +135,10 @@ Documentation: [astreus.org/docs](https://astreus.org/docs)
 - Questions and ideas: [GitHub Discussions](https://github.com/astreus-ai/astreus-cli/discussions)
 - Bug reports and feature requests: [GitHub Issues](https://github.com/astreus-ai/astreus-cli/issues)
 
+## Security
+
+Please do not report security vulnerabilities in public issues. Report them privately through [GitHub private vulnerability reporting](https://github.com/astreus-ai/astreus-cli/security/advisories/new).
+
 ## Contributing
 
 Contributions are welcome.

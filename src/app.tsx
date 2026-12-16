@@ -44,8 +44,7 @@ import {
   type Attachment,
 } from './utils/attachments';
 import type { Message, ModalType } from './types';
-
-const VERSION = '0.6.1';
+import { VERSION } from './version';
 
 export function App() {
   const { exit } = useApp();

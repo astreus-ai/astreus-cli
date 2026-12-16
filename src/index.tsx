@@ -6,6 +6,7 @@ import { App } from './app';
 import { mkdirSync } from 'fs';
 import { dirname } from 'path';
 import { USER_DB_URL, USER_ENV_PATH } from './utils/env';
+import { VERSION } from './version';
 
 // A project `.env` loads first so it wins (dotenv never overrides set values); saved user settings fill the rest.
 config();
@@ -17,8 +18,6 @@ if (!process.env.DB_URL) {
   process.env.DB_URL = USER_DB_URL;
 }
 process.env.LOG_LEVEL = 'silent';
-
-const VERSION = '0.6.1';
 
 const program = new Command();
 program.name('astreus').version(VERSION);

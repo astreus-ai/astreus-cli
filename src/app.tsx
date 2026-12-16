@@ -760,7 +760,10 @@ export function App() {
         return;
       }
       saveApiKey(provider, key.trim());
-      addMessage('system', `API key saved to ${USER_ENV_PATH}`);
+      addMessage(
+        'system',
+        `${provider === 'ollama' ? 'Ollama server URL' : 'API key'} saved to ${USER_ENV_PATH}`
+      );
       setApiKeyInput('');
       setModal(null);
 

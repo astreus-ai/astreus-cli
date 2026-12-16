@@ -1,11 +1,29 @@
-![Astreus](assets/intro.webp)
+![Astreus AI](assets/intro.webp)
 
-Interactive terminal interface for Astreus AI agents - a powerful CLI tool for building and interacting with AI agents.
+# Astreus CLI
 
-[![npm version](https://badge.fury.io/js/@astreus-ai%2Fastreus-cli.svg)](https://badge.fury.io/js/@astreus-ai%2Fastreus-cli)
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+An interactive terminal chat for [Astreus AI](https://github.com/astreus-ai/astreus) agents. It runs an agent in the current directory, streams its answers, and gives it file tools that stay inside your working directory.
+
+[![npm version](https://img.shields.io/npm/v/@astreus-ai/astreus-cli)](https://www.npmjs.com/package/@astreus-ai/astreus-cli)
+[![npm downloads](https://img.shields.io/npm/dm/@astreus-ai/astreus-cli)](https://www.npmjs.com/package/@astreus-ai/astreus-cli)
+[![Node.js version](https://img.shields.io/node/v/@astreus-ai/astreus-cli)](https://nodejs.org/)
+[![License: MIT](https://img.shields.io/github/license/astreus-ai/astreus-cli)](LICENSE)
+[![GitHub Discussions](https://img.shields.io/badge/discussions-GitHub-blue?logo=github)](https://github.com/astreus-ai/astreus-cli/discussions)
+
+## Features
+
+- **Streaming chat** in the terminal, built with [Ink](https://github.com/vadimdemedes/ink) on top of the [`@astreus-ai/astreus`](https://www.npmjs.com/package/@astreus-ai/astreus) framework.
+- **Four providers**: OpenAI, Anthropic (Claude), Google Gemini and Ollama. Models come from the installed framework's model catalog, and you can switch them mid-session.
+- **File tools**: the agent can read, write, edit, list, create, move, delete and search files. Every tool is limited to the working directory; files you attach from elsewhere are readable but never writable.
+- **Attachments**: attach files, folders or images to the next message. Attaching a folder also makes it the working directory.
+- **Sessions**: each chat is saved and can be resumed, switched or started fresh. The conversation is stored as a persisted graph with agent memory.
+- **Tool call feedback**: tool calls and their results are shown as they run.
+- **Per-user settings**: API keys and other settings are saved in your user config directory, never in the project you are working in.
+
+## Requirements
+
+- Node.js 22 or newer.
+- An API key for OpenAI, Anthropic or Gemini, or a running [Ollama](https://ollama.com) server.
 
 ## Installation
 
@@ -13,64 +31,119 @@ Interactive terminal interface for Astreus AI agents - a powerful CLI tool for b
 npm install -g @astreus-ai/astreus-cli
 ```
 
-## Usage
+Or run it once without installing:
 
 ```bash
-# Start the interactive CLI
-astreus
-
-# Start with a specific model
-astreus --model gpt-4o
-
-# Start with a specific provider
-astreus --provider claude
+npx @astreus-ai/astreus-cli
 ```
 
-## Features
+## Usage
 
-- **Interactive Chat**: Real-time conversation with AI agents in your terminal
-- **Multi-Provider Support**: Switch between OpenAI, Claude, Gemini, and Ollama
-- **File System Tools**: Built-in tools for file operations (read, write, edit, search)
-- **Streaming Responses**: Real-time streaming of AI responses
-- **Tool Execution**: Visual feedback for tool calls and their results
-- **Context Management**: Automatic context handling for long conversations
+Start the CLI from the directory you want the agent to work in:
 
-## Commands
+```bash
+astreus
+```
+
+`astreus --version` prints the version and `astreus --help` lists the options. Everything else happens inside the chat.
+
+The CLI starts with OpenAI and `gpt-4o`. To start with another provider or model, set `ASTREUS_PROVIDER` (`openai`, `claude`, `gemini` or `ollama`) and, optionally, `ASTREUS_MODEL`:
+
+```bash
+ASTREUS_PROVIDER=claude ASTREUS_MODEL=claude-sonnet-5 astreus
+```
+
+The Claude provider has no default model, so choose one with `ASTREUS_MODEL` or `/model`. If a request fails because the API key is missing or rejected, the CLI asks for a key and saves it.
+
+### Commands
 
 | Command | Description |
 |---------|-------------|
-| `/model <name>` | Switch to a different model |
-| `/provider <name>` | Switch to a different provider |
-| `/clear` | Clear conversation history |
+| `/model [name]` | Change the model, or pick one from a list |
+| `/provider [name]` | Change the provider, or pick one from a list |
+| `/sessions` | Manage chat sessions (alias `/session`) |
+| `/new` | Start a new chat session |
+| `/attach <path>` | Attach a file or folder (aliases `/add`, `/a`) |
+| `/attachments` | Show current attachments |
+| `/clear-attachments` | Clear all attachments (alias `/ca`) |
+| `/pwd` | Show the working directory |
+| `/tools` | Show the registered tools |
+| `/graph` | Show the session graph state (alias `/status`) |
+| `/settings` | Open the settings panel |
+| `/clear` | Clear the chat history |
 | `/help` | Show available commands |
-| `/exit` | Exit the CLI |
+| `/exit` | Exit the CLI (aliases `/quit`, `/q`) |
 
-## Requirements
+### Keyboard shortcuts
 
-- Node.js >= 22.0.0
-- One of the supported LLM provider API keys
+| Key | Action |
+|-----|--------|
+| `Esc` | Interrupt the current response |
+| `Up` / `Down` | Browse input history, or move through command suggestions |
+| `Tab` | Complete the selected command |
+| `?` then `Enter` | Show or hide the shortcuts |
+| `Ctrl+C` | Exit |
 
-## Related Packages
+## Configuration
 
-- [@astreus-ai/astreus](https://github.com/astreus-ai/astreus) - Core AI agent framework
-- [create-astreus-agent](https://github.com/astreus-ai/create-astreus-agent) - Project scaffolding tool
+The CLI reads environment variables in this order, and a variable that is already set is never overwritten:
+
+1. Your shell environment.
+2. A `.env` file in the current directory.
+3. The per-user settings file, `~/.config/astreus/.env` (or `$XDG_CONFIG_HOME/astreus/.env`), written with owner-only permissions by `/settings` and the API key prompt.
+
+| Variable | Purpose |
+|----------|---------|
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL` | OpenAI, or an OpenAI-compatible gateway |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL` | Anthropic (Claude) |
+| `GEMINI_API_KEY` | Google Gemini |
+| `OLLAMA_BASE_URL` | Ollama server, for example `http://localhost:11434` |
+| `ASTREUS_PROVIDER`, `ASTREUS_MODEL` | Provider and model to start with |
+| `DB_URL` | Database for conversations and memory. Defaults to `astreus.db` in the per-user config directory. |
+| `KNOWLEDGE_DB_URL` | PostgreSQL with pgvector, only for knowledge features |
+| `ENCRYPTION_ENABLED`, `ENCRYPTION_MASTER_KEY`, `ENCRYPTION_ALGORITHM` | Field-level encryption of stored data |
+
+Session files are stored in `~/.astreus/sessions`. See [`.env.example`](.env.example) for the full list of framework variables.
+
+## Development
+
+```bash
+npm install
+npm run build          # build dist/ with tsup
+npm start              # run the built CLI
+npm run dev            # rebuild on change
+npm run format:check   # Prettier check (npm run format fixes it)
+npm run lint           # ESLint
+npm run typecheck      # tsc
+npm test               # build the testable modules and run tests/*.test.mjs with node:test
+```
+
+`prepublishOnly` runs `format:check`, `lint`, `typecheck`, `test` and `build` before every publish. The tests run in a temporary home directory with throwaway credentials and a temporary SQLite database, so they never touch your real settings.
+
+## Related projects
+
+| Project | Description |
+|---------|-------------|
+| [astreus](https://github.com/astreus-ai/astreus) | The framework, published as [`@astreus-ai/astreus`](https://www.npmjs.com/package/@astreus-ai/astreus) |
+| [create-astreus-agent](https://github.com/astreus-ai/create-astreus-agent) | Project scaffolder, published as [`@astreus-ai/create-astreus-agent`](https://www.npmjs.com/package/@astreus-ai/create-astreus-agent) |
+| [examples](https://github.com/astreus-ai/examples) | Runnable example projects |
+
+Documentation: [astreus.org/docs](https://astreus.org/docs)
+
+## Community
+
+- Questions and ideas: [GitHub Discussions](https://github.com/astreus-ai/astreus-cli/discussions)
+- Bug reports and feature requests: [GitHub Issues](https://github.com/astreus-ai/astreus-cli/issues)
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+1. Fork the repository and create a branch from `main`.
+2. Make your change, with tests where it makes sense.
+3. Run the checks from [Development](#development).
+4. Open a pull request that explains what changed and why.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Contact
-
-Astreus Team - [https://astreus.org](https://astreus.org)
-
-Project Link: [https://github.com/astreus-ai/astreus-cli](https://github.com/astreus-ai/astreus-cli)
+[MIT](LICENSE)

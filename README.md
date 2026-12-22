@@ -128,7 +128,7 @@ npm test               # build the testable modules and run tests/*.test.mjs wit
 | [create-astreus-agent](https://github.com/astreus-ai/create-astreus-agent) | Project scaffolder, published as [`@astreus-ai/create-astreus-agent`](https://www.npmjs.com/package/@astreus-ai/create-astreus-agent) |
 | [examples](https://github.com/astreus-ai/examples) | Runnable example projects |
 
-Documentation: [astreus.org/docs](https://astreus.org/docs)
+Documentation: [astreus.pzza.works/docs](https://astreus.pzza.works/docs)
 
 ## Community
 
